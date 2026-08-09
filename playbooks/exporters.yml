@@ -1,0 +1,6 @@
+---
+- name: Deploy Linux metrics exporters
+  hosts: linux_exporters
+  become: true
+  roles:
+    - node_exporter

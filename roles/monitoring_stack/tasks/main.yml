@@ -1,0 +1,26 @@
+---
+- name: Validate monitoring variables
+  ansible.builtin.assert:
+    that:
+      - grafana_admin_password != {{ grafana_admin_password }}
+      - prometheus_retention_time | length > 0
+      - prometheus_retention_size | length > 0
+      - grafana_port | int > 0
+      - prometheus_port | int > 0
+    fail_msg: >-
+      Set a vaulted Grafana password and valid monitoring settings before
+      deploying the stack.
+  no_log: true
+
+- name: Create monitoring directories
+  ansible.builtin.include_tasks: directories.yml
+
+- name: Render monitoring configuration
+  ansible.builtin.include_tasks: configuration.yml
+
+- name: Validate monitoring configuration
+  ansible.builtin.include_tasks: validation.yml
+
+- name: Deploy monitoring containers
+  ansible.builtin.include_tasks: deploy.yml
+

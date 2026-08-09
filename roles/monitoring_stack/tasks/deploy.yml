@@ -1,0 +1,36 @@
+---
+- name: Reconcile the monitoring stack
+  community.docker.docker_compose_v2:
+    project_src: "{{ monitoring_base_dir }}"
+    files:
+      - compose.yml
+    pull: missing
+    remove_orphans: true
+    state: present
+
+- name: Wait for Prometheus to become ready
+  ansible.builtin.uri:
+    url: "http://127.0.0.1:{{ prometheus_port }}/-/ready"
+    method: GET
+    status_code: 200
+  register: prometheus_ready
+  until: prometheus_ready.status == 200
+  retries: "{{ monitoring_healthcheck_retries }}"
+  delay: "{{ monitoring_healthcheck_delay }}"
+
+- name: Wait for Grafana to become healthy
+  ansible.builtin.uri:
+    url: "http://127.0.0.1:{{ grafana_port }}/api/health"
+    method: GET
+    status_code: 200
+  register: grafana_ready
+  until: grafana_ready.status == 200
+  retries: "{{ monitoring_healthcheck_retries }}"
+  delay: "{{ monitoring_healthcheck_delay }}"
+
+- name: Report monitoring endpoints
+  ansible.builtin.debug:
+    msg:
+      - "Prometheus: http://{{ ansible_host | default(inventory_hostname) }}:{{ prometheus_port }}"
+      - "Grafana: http://{{ ansible_host | default(inventory_hostname) }}:{{ grafana_port }}"
+

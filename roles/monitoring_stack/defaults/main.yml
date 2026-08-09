@@ -1,0 +1,19 @@
+---
+monitoring_base_dir: /opt/monitoring
+monitoring_timezone: America/Chicago
+
+prometheus_image: prom/prometheus
+prometheus_version: v3.13.2
+prometheus_port: 9090
+prometheus_retention_time: 30d
+prometheus_retention_size: 20GB
+prometheus_scrape_interval: 30s
+prometheus_evaluation_interval: 30s
+
+grafana_image: grafana/grafana
+grafana_version: "13.1.1"
+grafana_port: 3000
+
+monitoring_healthcheck_retries: 12
+monitoring_healthcheck_delay: 5
+

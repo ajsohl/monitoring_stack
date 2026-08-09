@@ -1,0 +1,31 @@
+---
+- name: Create common monitoring directories
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+  loop:
+    - "{{ monitoring_base_dir }}"
+    - "{{ monitoring_base_dir }}/prometheus"
+    - "{{ monitoring_base_dir }}/grafana"
+    - "{{ monitoring_base_dir }}/grafana/provisioning"
+    - "{{ monitoring_base_dir }}/grafana/provisioning/datasources"
+
+- name: Create Prometheus data directory
+  ansible.builtin.file:
+    path: "{{ monitoring_base_dir }}/prometheus/data"
+    state: directory
+    owner: "{{ prometheus_container_uid }}"
+    group: "{{ prometheus_container_gid }}"
+    mode: "0750"
+
+- name: Create Grafana data directory
+  ansible.builtin.file:
+    path: "{{ monitoring_base_dir }}/grafana/data"
+    state: directory
+    owner: "{{ grafana_container_uid }}"
+    group: "{{ grafana_container_gid }}"
+    mode: "0750"
+

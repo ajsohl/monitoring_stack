@@ -1,0 +1,7 @@
+---
+- name: Deploy monitoring server
+  hosts: monitoring
+  become: true
+  roles:
+    - docker_engine
+    - monitoring_stack

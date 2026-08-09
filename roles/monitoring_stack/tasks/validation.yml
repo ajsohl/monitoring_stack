@@ -1,0 +1,26 @@
+---
+- name: Validate the Docker Compose file
+  ansible.builtin.command:
+    cmd: docker compose --project-directory {{ monitoring_base_dir }} config --quiet
+  changed_when: false
+
+- name: Pull the pinned Prometheus image for validation
+  community.docker.docker_image_pull:
+    name: "{{ prometheus_image }}:{{ prometheus_version }}"
+
+- name: Validate Prometheus configuration with promtool
+  ansible.builtin.command:
+    argv:
+      - docker
+      - run
+      - --rm
+      - --entrypoint
+      - promtool
+      - -v
+      - "{{ monitoring_base_dir }}/prometheus:/etc/prometheus:ro"
+      - "{{ prometheus_image }}:{{ prometheus_version }}"
+      - check
+      - config
+      - /etc/prometheus/prometheus.yml
+  changed_when: false
+
